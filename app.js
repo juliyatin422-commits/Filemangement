@@ -6,8 +6,8 @@ const PUBLIC_DOMAIN = 'zamzfilehost.my.id';
 // Isi 2 baris ini dari Supabase (Settings -> API) agar file tersimpan di database nyata
 // dan bisa didownload dari HP/komputer mana saja.
 // Jika dibiarkan kosong, web otomatis berjalan dalam mode pratinjau lokal.
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
+const SUPABASE_URL = 'https://vwbbhxuyleesjtpezxet.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_k9ahJ6BlcoaPWi7Fj5IaQw_zkxYOvr-';
 const SUPABASE_BUCKET = 'files';
 
 const db = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
