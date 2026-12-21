@@ -6,6 +6,7 @@
   <title>zamzfilehost — Upload &amp; Bagikan Berkas Cepat</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,65 +17,50 @@
   <div class="ambient-grid"></div>
 
   <!-- Navbar -->
-  <header class="glass-nav sticky top-0 z-30">
+  <header id="appHeader" class="glass-nav sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <button id="navLogo" type="button" class="flex items-center gap-2.5 text-left group shrink-0">
         <div class="w-9 h-9 rounded-xl primary-btn flex items-center justify-center group-hover:scale-105 transition">
           <i data-lucide="cloud-upload" class="w-5 h-5 text-white"></i>
         </div>
-        <div class="leading-tight">
-          <span class="font-extrabold text-lg tracking-tight text-white">zamz<span class="text-sky-400">filehost</span></span>
-          <span class="hidden sm:block text-[11px] font-medium text-zinc-400">zamzfilehost.my.id</span>
-        </div>
+        <span class="font-extrabold text-lg tracking-tight text-white">zamz<span class="text-sky-400">filehost</span></span>
       </button>
 
-      <nav class="flex items-center gap-1.5 sm:gap-2">
-        <button id="tabUpload" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 bg-white/10 text-white border border-white/15">
+      <nav class="flex items-center gap-1.5">
+        <button id="tabUpload" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 bg-white/10 text-white border border-white/15">
           <i data-lucide="upload" class="w-4 h-4 text-sky-400"></i>
           <span>Upload</span>
         </button>
-        <button id="tabFiles" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent">
+        <button id="tabFiles" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent">
           <i data-lucide="folder" class="w-4 h-4"></i>
           <span>Berkas</span>
-          <span id="fileCountBadge" class="ml-0.5 text-[11px] bg-white/10 text-zinc-200 px-1.5 py-0.5 rounded-full font-bold">0</span>
         </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-7 sm:py-12">
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
 
     <!-- VIEW 1: UPLOAD -->
-    <section id="viewUpload" class="fade-in">
-      <div class="text-center max-w-2xl mx-auto mb-8">
-        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-soft text-sky-300 text-xs font-semibold mb-4">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          Upload instan — link langsung jadi
-        </div>
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+    <section id="viewUpload" class="fade-in w-full">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
           Kirim &amp; Bagikan Berkas
-          <span class="bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">Seketika</span>
         </h1>
-        <p class="text-sm sm:text-base text-zinc-400">
-          Masukkan berkas dari perangkatmu, langsung dikonfirmasi dan dapatkan link
-          <code class="px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-zinc-200 text-xs sm:text-sm font-semibold">zamzfilehost.my.id/(nama-berkas)</code>
+        <p class="text-sm text-zinc-400">
+          Upload berkas, langsung dapat link unduhan <span class="text-zinc-200 font-medium">namadomain.my.id/(nama-berkas)</span>
         </p>
       </div>
 
-      <!-- Dropzone Glass Card -->
-      <div class="glass rounded-3xl p-5 sm:p-8 max-w-2xl mx-auto">
+      <div class="glass rounded-3xl p-5 sm:p-8 max-w-xl mx-auto">
         <div id="dropzone" class="dropzone-glass rounded-2xl p-8 sm:p-12 text-center cursor-pointer">
           <input id="fileInput" type="file" class="hidden" />
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/25 text-sky-400 flex items-center justify-center mb-4 shadow-lg shadow-sky-500/10">
-            <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/25 text-sky-400 flex items-center justify-center mb-4">
+            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
           </div>
-          <p class="text-base sm:text-lg font-bold text-white mb-1">
-            Tarik &amp; lepas berkas ke sini
-          </p>
-          <p class="text-sm text-zinc-400 mb-6">
-            Mendukung gambar, dokumen, ZIP, APK, audio, atau video
-          </p>
+          <p class="text-base font-bold text-white mb-1">Tarik &amp; lepas berkas ke sini</p>
+          <p class="text-xs text-zinc-400 mb-5">Gambar, APK, ZIP, PDF, video, dan lainnya</p>
           <button
             id="btnPickFile"
             type="button"
@@ -83,89 +69,43 @@
             <i data-lucide="file-plus" class="w-4 h-4"></i>
             Pilih Berkas
           </button>
-          <p class="text-xs text-zinc-500 mt-4">
-            Langsung konfirmasi &amp; buat link begitu berkas dipilih
-          </p>
         </div>
 
         <!-- Upload Progress -->
-        <div id="uploadProgressBox" class="hidden mt-6 glass-soft rounded-2xl p-4">
-          <div class="flex items-center justify-between text-sm mb-2.5">
+        <div id="uploadProgressBox" class="hidden mt-5 glass-soft rounded-2xl p-4">
+          <div class="flex items-center justify-between text-sm mb-2">
             <span class="font-semibold text-zinc-100 flex items-center gap-2 truncate">
               <i data-lucide="loader-2" class="w-4 h-4 text-sky-400 animate-spin shrink-0"></i>
               <span id="uploadingFileName" class="truncate">Mengunggah...</span>
             </span>
             <span id="uploadPercent" class="font-bold text-sky-400 shrink-0">0%</span>
           </div>
-          <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
             <div id="uploadBar" class="h-full primary-btn rounded-full transition-all duration-150" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Instant Confirmation & Link Card -->
-        <div id="uploadSuccessBox" class="hidden mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 backdrop-blur-md p-4 sm:p-5 fade-in">
-          <div class="flex items-start gap-3 mb-4">
-            <div class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
-              <i data-lucide="check" class="w-5 h-5"></i>
+        <!-- Instant Confirmation -->
+        <div id="uploadSuccessBox" class="hidden mt-5 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4 fade-in">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-4 h-4"></i>
             </div>
-            <div class="min-w-0 flex-1">
-              <h2 class="text-sm sm:text-base font-bold text-emerald-200">Berkas Berhasil Diupload &amp; Dikonfirmasi!</h2>
-              <p class="text-xs sm:text-sm text-emerald-300/75 truncate" id="successFileMeta">nama-berkas.png • 120 KB</p>
-            </div>
+            <p class="text-sm font-bold text-emerald-200 truncate" id="successFileMeta">Berkas siap dibagikan</p>
           </div>
-
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Link Unduhan Kamu:</label>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <div class="flex-1 flex items-center bg-black/45 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white min-w-0">
-              <i data-lucide="link-2" class="w-4 h-4 text-emerald-400 mr-2 shrink-0"></i>
+          <div class="flex gap-2">
+            <div class="flex-1 flex items-center bg-black/45 border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-white min-w-0">
               <span id="generatedLinkText" class="truncate">https://zamzfilehost.my.id/nama-berkas</span>
             </div>
-            <button
-              id="btnCopySuccessLink"
-              type="button"
-              class="px-4 py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-sm font-bold flex items-center justify-center gap-1.5 transition shrink-0"
-            >
-              <i data-lucide="copy" class="w-4 h-4"></i>
-              Salin Link
+            <button id="btnCopySuccessLink" type="button" class="px-4 py-2 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs sm:text-sm font-bold shrink-0 transition">
+              Salin
             </button>
           </div>
-
-          <!-- Rename Slug -->
-          <div class="mt-3 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center gap-2">
-            <span class="text-xs font-medium text-zinc-400 shrink-0">Ubah nama link:</span>
-            <div class="flex-1 flex items-center gap-1.5 min-w-0">
-              <span class="text-xs text-zinc-500 hidden sm:inline shrink-0">zamzfilehost.my.id/</span>
-              <input
-                id="renameSlugInput"
-                type="text"
-                class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium bg-black/45 text-white border border-white/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/60"
-                placeholder="nama-berkas"
-              />
-              <button
-                id="btnSaveSlug"
-                type="button"
-                class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 text-white text-xs font-semibold transition shrink-0"
-              >
-                Terapkan
-              </button>
-            </div>
-          </div>
-
-          <div class="mt-4 flex flex-wrap gap-2">
-            <button
-              id="btnOpenUploadedPage"
-              type="button"
-              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl primary-btn text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition"
-            >
-              <i data-lucide="external-link" class="w-4 h-4"></i>
-              Buka Halaman Download
+          <div class="mt-3 flex gap-2">
+            <button id="btnOpenUploadedPage" type="button" class="flex-1 px-4 py-2.5 rounded-xl primary-btn text-white text-xs sm:text-sm font-semibold transition">
+              Buka Halaman
             </button>
-            <button
-              id="btnUploadAnother"
-              type="button"
-              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-zinc-200 text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-white/10 transition"
-            >
-              <i data-lucide="plus" class="w-4 h-4"></i>
+            <button id="btnUploadAnother" type="button" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-zinc-200 text-xs sm:text-sm font-semibold hover:bg-white/10 transition">
               Upload Lagi
             </button>
           </div>
@@ -173,156 +113,77 @@
       </div>
 
       <!-- Recent Files -->
-      <div class="max-w-2xl mx-auto mt-8">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-zinc-300">Berkas Terbaru</h3>
-          <button id="btnSeeAllFiles" type="button" class="text-xs font-semibold text-sky-400 hover:text-sky-300 transition">
-            Lihat semua
-          </button>
-        </div>
-        <div id="recentFilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div class="max-w-xl mx-auto mt-7">
+        <div id="recentFilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
     </section>
 
-    <!-- VIEW 2: DOWNLOAD PAGE (my.id/(nama-berkas)) -->
-    <section id="viewDownload" class="hidden fade-in">
-      <!-- Simulated Address Bar -->
-      <div class="max-w-2xl mx-auto mb-5">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <button id="btnBackFromDownload" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-400 hover:text-white transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Kembali
+    <!-- VIEW 2: DOWNLOAD PAGE (BERSIH & MINIMALIS MIRIP MEDIAFIRE) -->
+    <section id="viewDownload" class="hidden fade-in w-full">
+      <div id="downloadCard" class="max-w-sm mx-auto glass rounded-3xl overflow-hidden text-center">
+        <!-- Preview Gambar / Ikon Berkas -->
+        <div id="downloadPreviewArea" class="w-full flex items-center justify-center p-8 pb-4"></div>
+
+        <!-- Nama Berkas + Tombol Download Saja -->
+        <div class="px-6 pb-8 pt-2">
+          <h1 id="dlFileName" class="text-xl font-bold text-white break-all leading-snug">base.apk</h1>
+          <p id="dlFileSub" class="text-xs font-medium text-zinc-400 mt-1 mb-6">APK • 169.1 KB</p>
+
+          <button
+            id="btnDownloadFile"
+            type="button"
+            class="download-btn w-full text-white font-bold text-sm py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Download</span>
           </button>
-          <span class="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Halaman Download</span>
-        </div>
-        <div class="flex items-center gap-2 glass-soft rounded-xl px-3.5 py-2.5">
-          <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-          <span class="text-xs sm:text-sm font-medium text-zinc-200 truncate flex-1" id="simulatedAddressBar">https://zamzfilehost.my.id/nama-berkas</span>
-          <button id="btnCopyDownloadBarLink" type="button" class="text-xs font-semibold text-sky-400 hover:bg-white/10 px-2.5 py-1 rounded-lg transition shrink-0">
-            Salin
+
+          <button
+            id="btnCopyDlShare"
+            type="button"
+            class="mt-3.5 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white transition"
+          >
+            <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+            <span>Salin link berkas</span>
           </button>
-        </div>
-      </div>
-
-      <!-- Glass Download Card -->
-      <div id="downloadCard" class="max-w-2xl mx-auto glass rounded-3xl overflow-hidden">
-        <div id="downloadPreviewArea" class="w-full min-h-[220px] sm:min-h-[300px] flex items-center justify-center border-b border-white/10 p-4 dark-checker"></div>
-
-        <div class="p-5 sm:p-8">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 mb-1.5">
-                <span id="dlFileBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase bg-sky-500/15 text-sky-300 border border-sky-400/25">PNG</span>
-                <span class="text-xs text-zinc-400" id="dlUploadTime">Baru saja</span>
-              </div>
-              <h1 id="dlFileName" class="text-xl sm:text-2xl font-extrabold text-white break-all leading-snug">nama-berkas.png</h1>
-            </div>
-            <button
-              id="btnDownloadFile"
-              type="button"
-              class="download-btn text-white font-bold text-sm sm:text-base px-7 py-4 rounded-xl flex items-center justify-center gap-2.5 transition shrink-0 w-full sm:w-auto"
-            >
-              <i data-lucide="download" class="w-5 h-5"></i>
-              <span>DOWNLOAD (<span id="dlBtnSize">0 KB</span>)</span>
-            </button>
-          </div>
-
-          <!-- Meta strip -->
-          <div class="grid grid-cols-3 gap-3 glass-soft rounded-2xl p-4 text-center">
-            <div>
-              <p class="text-[11px] font-medium text-zinc-500 uppercase tracking-wide">Ukuran</p>
-              <p id="dlMetaSize" class="text-sm font-bold text-white mt-0.5">0 KB</p>
-            </div>
-            <div class="border-x border-white/10">
-              <p class="text-[11px] font-medium text-zinc-500 uppercase tracking-wide">Diunduh</p>
-              <p id="dlMetaDownloads" class="text-sm font-bold text-white mt-0.5">0 kali</p>
-            </div>
-            <div>
-              <p class="text-[11px] font-medium text-zinc-500 uppercase tracking-wide">Status</p>
-              <p class="text-sm font-bold text-emerald-400 mt-0.5 flex items-center justify-center gap-1">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Aman
-              </p>
-            </div>
-          </div>
-
-          <!-- Share strip -->
-          <div class="mt-5 flex flex-col sm:flex-row gap-2">
-            <input
-              id="dlShareInput"
-              type="text"
-              readonly
-              class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-medium bg-black/45 border border-white/10 rounded-xl text-zinc-200 focus:outline-none"
-            />
-            <button
-              id="btnCopyDlShare"
-              type="button"
-              class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition shrink-0"
-            >
-              <i data-lucide="share-2" class="w-4 h-4 text-sky-400"></i>
-              Salin Link
-            </button>
-          </div>
         </div>
       </div>
 
       <!-- Not Found -->
-      <div id="downloadNotFound" class="hidden max-w-md mx-auto glass rounded-3xl p-8 text-center">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/25 text-amber-300 flex items-center justify-center mb-3">
+      <div id="downloadNotFound" class="hidden max-w-sm mx-auto glass rounded-3xl p-8 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/10 text-zinc-400 flex items-center justify-center mb-3">
           <i data-lucide="file-question" class="w-7 h-7"></i>
         </div>
-        <h2 class="text-lg font-bold text-white mb-1">Berkas Tidak Ditemukan</h2>
-        <p class="text-sm text-zinc-400 mb-5">Link berkas ini tidak tersedia atau sudah dihapus.</p>
-        <button id="btnNotFoundHome" type="button" class="px-5 py-2.5 rounded-xl primary-btn text-white text-sm font-semibold">
+        <h2 class="text-base font-bold text-white mb-1">Berkas tidak ditemukan</h2>
+        <p class="text-xs text-zinc-400 mb-5">Link mungkin salah atau sudah dihapus.</p>
+        <button id="btnNotFoundHome" type="button" class="px-5 py-2.5 rounded-xl primary-btn text-white text-xs font-semibold">
           Kembali ke Upload
         </button>
       </div>
     </section>
 
     <!-- VIEW 3: FILE LIST -->
-    <section id="viewFiles" class="hidden fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div>
-          <h1 class="text-2xl font-extrabold text-white">Semua Berkas</h1>
-          <p class="text-sm text-zinc-400">Klik berkas untuk membuka halaman <span class="text-zinc-200 font-medium">zamzfilehost.my.id/(nama-berkas)</span></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="relative flex-1 sm:w-56">
-            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input
-              id="searchFilesInput"
-              type="text"
-              placeholder="Cari nama berkas..."
-              class="w-full pl-9 pr-3 py-2 text-sm bg-white/5 text-white placeholder-zinc-500 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/60"
-            />
-          </div>
-          <button
-            id="btnGoUploadFromFiles"
-            type="button"
-            class="px-4 py-2 rounded-xl primary-btn text-white text-sm font-semibold flex items-center gap-1.5 shrink-0"
-          >
-            <i data-lucide="upload" class="w-4 h-4"></i>
-            Upload
-          </button>
+    <section id="viewFiles" class="hidden fade-in w-full max-w-2xl mx-auto">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <h1 class="text-xl font-extrabold text-white">Semua Berkas</h1>
+        <div class="relative w-48 sm:w-56">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="searchFilesInput"
+            type="text"
+            placeholder="Cari..."
+            class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white/5 text-white placeholder-zinc-500 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/60"
+          />
         </div>
       </div>
 
-      <div id="allFilesContainer" class="space-y-2.5"></div>
+      <div id="allFilesContainer" class="space-y-2"></div>
       <div id="emptyFilesState" class="hidden glass rounded-3xl p-10 text-center">
-        <i data-lucide="folder-open" class="w-10 h-10 text-zinc-600 mx-auto mb-3"></i>
-        <p class="font-semibold text-zinc-200">Belum ada berkas yang cocok</p>
-        <p class="text-sm text-zinc-500 mt-1">Upload berkas baru untuk mendapatkan link unduhan langsung.</p>
+        <p class="text-sm font-semibold text-zinc-300">Belum ada file diupload</p>
       </div>
     </section>
 
   </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-white/10 bg-black/30 backdrop-blur-md mt-auto">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
-      <span>&copy; 2026 <strong class="text-zinc-300">zamzfilehost</strong> — Cloud File Hosting</span>
-      <span>zamzfilehost.my.id</span>
-    </div>
-  </footer>
 
   <!-- Toast -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
