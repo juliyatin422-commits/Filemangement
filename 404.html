@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mengalihkan — zamzfilehost</title>
+  <script>
+    // Simpan path /nama-berkas lalu arahkan ke index.html agar GitHub Pages tidak 404
+    try {
+      sessionStorage.setItem('zamz_redirect', window.location.pathname + window.location.search + window.location.hash);
+    } catch (e) {}
+    window.location.replace('/');
+  </script>
+</head>
+<body style="background:#050507;color:#e4e4e7;font-family:sans-serif;text-align:center;padding-top:20vh;">
+  <p>Membuka berkas...</p>
+</body>
+</html>
